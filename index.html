@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automático Company - AI Assistants Platform</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --secondary: #64748b;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --border-light: #475569;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Subtle grid pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(37, 99, 235, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37, 99, 235, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .main-container {
+            margin-top: 80px;
+            padding: 40px 32px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary-light) 50%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin-top: 32px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-light);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        .assistants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .assistant-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .assistant-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-light);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .assistant-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .assistant-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: var(--assistant-bg);
+            border: 1px solid var(--assistant-border);
+        }
+
+        .assistant-info {
+            flex: 1;
+        }
+
+        .assistant-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .assistant-tagline {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .assistant-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--assistant-status-bg);
+            color: var(--assistant-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--assistant-color);
+        }
+
+        .assistant-description {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .assistant-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--assistant-color);
+            margin-bottom: 4px;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .assistant-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--assistant-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        /* Assistant-specific colors */
+        .ciclica {
+            --assistant-color: #ec4899;
+            --assistant-bg: rgba(236, 72, 153, 0.1);
+            --assistant-border: rgba(236, 72, 153, 0.2);
+            --assistant-status-bg: rgba(236, 72, 153, 0.1);
+        }
+
+        .astral {
+            --assistant-color: #8b5cf6;
+            --assistant-bg: rgba(139, 92, 246, 0.1);
+            --assistant-border: rgba(139, 92, 246, 0.2);
+            --assistant-status-bg: rgba(139, 92, 246, 0.1);
+        }
+
+        .fitness {
+            --assistant-color: #10b981;
+            --assistant-bg: rgba(16, 185, 129, 0.1);
+            --assistant-border: rgba(16, 185, 129, 0.2);
+            --assistant-status-bg: rgba(16, 185, 129, 0.1);
+        }
+
+        .nutrition {
+            --assistant-color: #f59e0b;
+            --assistant-bg: rgba(245, 158, 11, 0.1);
+            --assistant-border: rgba(245, 158, 11, 0.2);
+            --assistant-status-bg: rgba(245, 158, 11, 0.1);
+        }
+
+        .insights-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 40px;
+        }
+
+        .insights-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .insights-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .insights-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+
+        .insight-item {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .insight-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .insight-content {
+            color: var(--text-secondary);
+        }
+
+        .insight-highlight {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 32px;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 16px;
+        }
+
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .main-container {
+                padding: 40px 20px;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 24px;
+            }
+
+            .assistants-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .assistant-card {
+                padding: 24px;
+            }
+
+            .assistant-metrics {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .assistant-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .fade-in:nth-child(1) { animation-delay: 0.1s; }
+        .fade-in:nth-child(2) { animation-delay: 0.2s; }
+        .fade-in:nth-child(3) { animation-delay: 0.3s; }
+        .fade-in:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🤖</div>
+            <span>Automático Company</span>
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="nav-link">Asistentes</a>
+            <a href="#" class="nav-link">Planes</a>
+            <a href="#" class="nav-link">Empresa</a>
+            <a href="#" class="nav-link">Soporte</a>
+        </nav>
+        <div class="user-menu">
+            <span style="color: var(--text-secondary); font-size: 0.875rem;">María González</span>
+            <div class="user-avatar">MG</div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section class="hero-section">
+            <h1 class="hero-title">Asistentes de IA para tu vida diaria</h1>
+            <p class="hero-subtitle">
+                Cuatro asistentes especializados trabajando en conjunto para optimizar tu bienestar, 
+                productividad y toma de decisiones. Completamente gratuito.
+            </p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number">50K+</span>
+                    <span class="stat-label">Usuarios Activos</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">4.8/5</span>
+                    <span class="stat-label">Satisfacción</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">24/7</span>
+                    <span class="stat-label">Disponibilidad</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="assistants-grid">
+            <!-- Cíclica -->
+            <div class="assistant-card ciclica fade-in">
+                <div class="assistant-header">
+                    <div class="assistant-icon">🌸</div>
+                    <div class="assistant-info">
+                        <div class="assistant-name">Cíclica</div>
+                        <div class="assistant-tagline">ciclica.ai</div>
+                    </div>
+                    <div class="assistant-status">
+                        <div class="status-dot pulse"></div>
+                        Activo
+                    </div>
+                </div>
+                <div class="assistant-description">
+                    Asistente especializado en salud menstrual e inteligencia hormonal. 
+                    Predice fases, optimiza tu energía y personaliza recomendaciones según tu ciclo biológico.
+                </div>
+                <div class="assistant-metrics">
+                    <div class="metric">
+                        <div class="metric-value">Día 14</div>
+                        <div class="metric-label">Ciclo actual</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">96%</div>
+                        <div class="metric-label">Precisión</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">1.2K</div>
+                        <div class="metric-label">Insights</div>
+                    </div>
+                </div>
+                <div class="assistant-actions">
+                    <a href="#" class="btn btn-primary">Abrir Chat</a>
+                    <a href="#" class="btn btn-secondary">Ver Dashboard</a>
+                </div>
+            </div>
+
+            <!-- Astral -->
+            <div class="assistant-card astral fade-in">
+                <div class="assistant-header">
+                    <div class="assistant-icon">⭐</div>
+                    <div class="assistant-info">
+                        <div class="assistant-name">Astral</div>
+                        <div class="assistant-tagline">astral.ai</div>
+                    </div>
+                    <div class="assistant-status">
+                        <div class="status-dot pulse"></div>
+                        Activo
+                    </div>
+                </div>
+                <div class="assistant-description">
+                    Consultor astrológico avanzado con análisis de carta natal, tránsitos planetarios 
+                    y recomendaciones de timing para decisiones importantes.
+                </div>
+                <div class="assistant-metrics">
+                    <div class="metric">
+                        <div class="metric-value">♌ Leo</div>
+                        <div class="metric-label">Tu signo</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">🌓</div>
+                        <div class="metric-label">Fase lunar</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">87%</div>
+                        <div class="metric-label">Alineación</div>
+                    </div>
+                </div>
+                <div class="assistant-actions">
+                    <a href="#" class="btn btn-primary">Consultar</a>
+                    <a href="#" class="btn btn-secondary">Carta Natal</a>
+                </div>
+            </div>
+
+            <!-- Fitness -->
+            <div class="assistant-card fitness fade-in">
+                <div class="assistant-header">
+                    <div class="assistant-icon">💪</div>
+                    <div class="assistant-info">
+                        <div class="assistant-name">FitGenius</div>
+                        <div class="assistant-tagline">fitness.ai</div>
+                    </div>
+                    <div class="assistant-status">
+                        <div class="status-dot pulse"></div>
+                        Activo
+                    </div>
+                </div>
+                <div class="assistant-description">
+                    Entrenador personal inteligente que adapta rutinas a tu ciclo hormonal, 
+                    nivel de energía y objetivos. Maximiza resultados respetando tu biología.
+                </div>
+                <div class="assistant-metrics">
+                    <div class="metric">
+                        <div class="metric-value">HIIT</div>
+                        <div class="metric-label">Hoy ideal</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">4.2/5</div>
+                        <div class="metric-label">Esta semana</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">+23%</div>
+                        <div class="metric-label">Mejora</div>
+                    </div>
+                </div>
+                <div class="assistant-actions">
+                    <a href="#" class="btn btn-primary">Entrenar</a>
+                    <a href="#" class="btn btn-secondary">Ver Progreso</a>
+                </div>
+            </div>
+
+            <!-- Nutrition -->
+            <div class="assistant-card nutrition fade-in">
+                <div class="assistant-header">
+                    <div class="assistant-icon">🥗</div>
+                    <div class="assistant-info">
+                        <div class="assistant-name">NutriWise</div>
+                        <div class="assistant-tagline">nutrition.ai</div>
+                    </div>
+                    <div class="assistant-status">
+                        <div class="status-dot pulse"></div>
+                        Activo
+                    </div>
+                </div>
+                <div class="assistant-description">
+                    Nutricionista especializada que personaliza tu alimentación según fase menstrual, 
+                    objetivos fitness y preferencias. Nutrición inteligente y sostenible.
+                </div>
+                <div class="assistant-metrics">
+                    <div class="metric">
+                        <div class="metric-value">+Hierro</div>
+                        <div class="metric-label">Prioridad</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">1,847</div>
+                        <div class="metric-label">Calorías</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">94%</div>
+                        <div class="metric-label">Balance</div>
+                    </div>
+                </div>
+                <div class="assistant-actions">
+                    <a href="#" class="btn btn-primary">Planificar</a>
+                    <a href="#" class="btn btn-secondary">Recetas</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="insights-section">
+            <div class="insights-header">
+                <div class="insights-icon">💡</div>
+                <h3 class="insights-title">Insights Integrados de Hoy</h3>
+            </div>
+            <div class="insight-item">
+                <div class="insight-content">
+                    <span class="insight-highlight">Cíclica + FitGenius:</span> 
+                    Tu energía está en pico máximo (ovulación). Momento óptimo para entrenamiento de alta intensidad entre 5-7 PM.
+                </div>
+            </div>
+            <div class="insight-item">
+                <div class="insight-content">
+                    <span class="insight-highlight">Astral + NutriWise:</span> 
+                    Luna en Escorpio intensifica antojos emocionales. Recomendación: chocolate negro 70% + suplemento de magnesio.
+                </div>
+            </div>
+            <div class="insight-item">
+                <div class="insight-content">
+                    <span class="insight-highlight">Consenso de todos los asistentes:</span> 
+                    Hoy es el día ideal para esa conversación importante que has postponido. Confianza: 94% | Timing: Perfecto.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-links">
+            <a href="#" class="footer-link">Privacidad</a>
+            <a href="#" class="footer-link">Términos</a>
+            <a href="#" class="footer-link">API</a>
+            <a href="#" class="footer-link">Contacto</a>
+        </div>
+        <div class="footer-text">
+            © 2025 Automático Company. Inteligencia artificial para mejorar tu vida diaria.
+        </div>
+    </footer>
+
+    <script>
+        // Simple animations and interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate metrics on load
+            const metrics = document.querySelectorAll('.metric-value');
+            metrics.forEach(metric => {
+                const originalText = metric.textContent;
+                metric.textContent = '...';
+                setTimeout(() => {
+                    metric.textContent = originalText;
+                    metric.style.transform = 'scale(1.05)';
+                    setTimeout(() => {
+                        metric.style.transform = 'scale(1)';
+                    }, 200);
+                }, Math.random() * 1000 + 500);
+            });
+
+            // Button interactions
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    this.style.transform = 'translateY(-1px) scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+
+            // Status updates simulation
+            const statusMessages = ['Activo', 'Procesando', 'Optimizando', 'Analizando'];
+            setInterval(() => {
+                const statuses = document.querySelectorAll('.assistant-status');
+                if (Math.random() > 0.95) {
+                    const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+                    const originalText = randomStatus.lastChild.textContent;
+                    const randomMessage = statusMessages[Math.floor(Math.random() * statusMessages.length)];
+                    randomStatus.lastChild.textContent = randomMessage;
+                    setTimeout(() => {
+                        randomStatus.lastChild.textContent = originalText;
+                    }, 2000);
+                }
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
